@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyCheck - Узнай всё об энергетиках</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <h1>EnergyCheck</h1>
+            </div>
+            <p class="subtitle">Узнайте состав и безопасную дозировку энергетических напитков</p>
+        </header>
+
+        <div class="age-selector">
+            <label for="age-select">
+                <i class="fas fa-user"></i>
+                Выберите ваш возраст:
+            </label>
+            <select id="age-select" class="custom-select">
+                <option value="10-12">10-12 лет</option>
+                <option value="13-15">13-15 лет</option>
+                <option value="16-18">16-18 лет</option>
+                <option value="18-25" selected>18-25 лет</option>
+                <option value="25-40">25-40 лет</option>
+                <option value="40+">40+ лет</option>
+            </select>
+            <div id="age-warning" class="warning-message" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Внимание: Энергетики не рекомендуются для вашей возрастной группы!</span>
+            </div>
+        </div>
+
+        <div class="drinks-grid" id="drinks-grid">
+            {% for drink in drinks %}
+            <div class="drink-card" data-drink-id="{{ drink.id }}">
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/' + drink.image) }}" alt="{{ drink.name }}">
+                    <div class="card-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        {% if drink.harm_level <= 4 %}
+                            Низкий риск
+                        {% elif drink.harm_level <= 7 %}
+                            Средний риск
+                        {% else %}
+                            Высокий риск
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="drink-name">{{ drink.name }}</h3>
+                    <p class="drink-brand">{{ drink.brand }}</p>
+                    <div class="drink-info">
+                        <span class="info-badge">
+                            <i class="fas fa-coffee"></i>
+                            {{ drink.caffeine }}
+                        </span>
+                        <span class="info-badge">
+                            <i class="fas fa-candy-cane"></i>
+                            {{ drink.sugar }}
+                        </span>
+                    </div>
+                    <p class="drink-description">{{ drink.description }}</p>
+                    <div class="harm-meter">
+                        <div class="harm-label">
+                            <span>Уровень вреда</span>
+                            <span class="harm-value">{{ drink.harm_level }}/10</span>
+                        </div>
+                        <div class="harm-bar">
+                            <div class="harm-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <a href="/drink/{{ drink.id }}?age=" class="btn-more" id="btn-{{ drink.id }}">
+                        <span>Подробнее</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>2024 EnergyCheck. Информация носит ознакомительный характер.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

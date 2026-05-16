@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ drink.name }} - Детальный анализ | EnergyCheck</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Кнопка переключения темы -->
+    <button class="theme-toggle" id="theme-toggle" title="Переключить тему">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="container">
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="/"><i class="fas fa-home"></i> Главная</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ drink.name }}</span>
+        </div>
+
+        <div class="detail-page glass-effect">
+            <!-- Шапка с основной информацией -->
+            <div class="detail-header">
+                <div class="detail-image">
+                    <img src="{{ url_for('static', filename='images/' + drink.image) }}" alt="{{ drink.name }}">
+                    <div class="harm-level-badge" style="background: {% if drink.harm_level <= 3 %}#27ae60{% elif drink.harm_level <= 5 %}#3498db{% elif drink.harm_level <= 7 %}#f39c12{% else %}#e74c3c{% endif %}">
+                        Вред: {{ drink.harm_level }}/10
+                    </div>
+                </div>
+                <div class="detail-info">
+                    <div class="detail-title">
+                        <h1>{{ drink.name }}</h1>
+                        <div class="rating-stars">
+                            {% for i in range(5) %}
+                                {% if i < drink.rating|int %}
+                                    <i class="fas fa-star"></i>
+                                {% elif drink.rating - i > 0.5 %}
+                                    <i class="fas fa-star-half-alt"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span>{{ drink.rating }}</span>
+                        </div>
+                    </div>
+                    <p class="brand">{{ drink.brand }}</p>
+                    <p class="category-badge">
+                        <i class="fas fa-tag"></i> {{ drink.category }}
+                    </p>
+
+                    <div class="quick-stats">
+                        <div class="stat">
+                            <i class="fas fa-flask"></i>
+                            <div>
+                                <span class="stat-label">Объем</span>
+                                <span class="stat-value">{{ drink.volume }}</span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-coffee"></i>
+                            <div>
+                                <span class="stat-label">Кофеин</span>
+                                <span class="stat-value">{{ drink.caffeine }}</span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-fire"></i>
+                            <div>
+                                <span class="stat-label">Калории</span>
+                                <span class="stat-value">{{ drink.calories }}</span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-tag"></i>
+                            <div>
+                                <span class="stat-label">Цена</span>
+                                <span class="stat-value">{{ drink.price }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="energy-meter">
+                        <h4>Энергетический заряд</h4>
+                        <div class="energy-bar">
+                            {% for i in range(10) %}
+                            <div class="energy-segment {% if i < drink.energy_boost %}active{% endif %}"
+                                 style="background: {% if i < drink.energy_boost %}{% if i < 4 %}#27ae60{% elif i < 7 %}#f39c12{% else %}#e74c3c{% endif %}{% endif %}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="energy-info">
+                            <span><i class="fas fa-clock"></i> Действие: {{ drink.duration }}</span>
+                            <span><i class="fas fa-star"></i> Для: {{ drink.best_for }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Рекомендации по возрасту -->
+            <div class="age-recommendation">
+                <h2>
+                    <i class="fas fa-user-shield"></i>
+                    Рекомендации для возраста {{ age }} лет
+                </h2>
+                <div class="recommendation-card">
+                    {% if max_daily == 0 %}
+                    <div class="danger-alert pulse-animation">
+                        <i class="fas fa-ban"></i>
+                        <div>
+                            <strong>Категорически не рекомендуется!</strong>
+                            <p>Для вашей возрастной группы употребление этого энергетика может быть опасным для здоровья.</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="safe-info">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Максимальное количество:</strong>
+                            <p class="dose">{{ max_daily }} {{ 'банка' if max_daily == 1 else 'банки' if max_daily <= 4 else 'банок' }} в день</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="age-info-grid">
+                        <div class="age-info-item">
+                            <span class="age-range">10-15 лет</span>
+                            <span class="age-dose">{{ drink.max_daily['10-12'] if drink.max_daily['10-12'] == drink.max_daily['13-15'] else drink.max_daily['13-15'] }} бан.</span>
+                        </div>
+                        <div class="age-info-item">
+                            <span class="age-range">16-18 лет</span>
+                            <span class="age-dose">{{ drink.max_daily['16-18'] }} бан.</span>
+                        </div>
+                        <div class="age-info-item">
+                            <span class="age-range">18-25 лет</span>
+                            <span class="age-dose">{{ drink.max_daily['18-25'] }} бан.</span>
+                        </div>
+                        <div class="age-info-item">
+                            <span class="age-range">25-40 лет</span>
+                            <span class="age-dose">{{ drink.max_daily['25-40'] }} бан.</span>
+                        </div>
+                        <div class="age-info-item">
+                            <span class="age-range">40+ лет</span>
+                            <span class="age-dose">{{ drink.max_daily['40+'] }} бан.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Состав -->
+            <div class="ingredients-section">
+                <h2>
+                    <i class="fas fa-flask"></i>
+                    Состав и влияние на организм
+                </h2>
+                <div class="ingredients-list">
+                    {% for ingredient in drink.ingredients %}
+                    <div class="ingredient-item danger-{{ ingredient.danger }}">
+                        <div class="ingredient-header">
+                            <span class="ingredient-name">{{ ingredient.name }}</span>
+                            <span class="ingredient-amount">{{ ingredient.amount }}</span>
+                        </div>
+                        <p class="ingredient-description">{{ ingredient.description }}</p>
+                        <div class="danger-indicator">
+                            {% if ingredient.danger == 'high' %}
+                            <span class="danger-badge high">
+                                <i class="fas fa-exclamation-circle"></i> Высокая опасность
+                            </span>
+                            {% elif ingredient.danger == 'medium' %}
+                            <span class="danger-badge medium">
+                                <i class="fas fa-exclamation-triangle"></i> Средняя опасность
+                            </span>
+                            {% else %}
+                            <span class="danger-badge low">
+                                <i class="fas fa-check-circle"></i> Низкая опасность
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Предупреждения -->
+            <div class="warnings-section">
+                <h2>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Предупреждения
+                </h2>
+                <ul class="warnings-list">
+                    {% for warning in drink.warnings %}
+                    <li class="warning-item">
+                        <i class="fas fa-times-circle"></i>
+                        <span>{{ warning }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Влияние на здоровье -->
+            <div class="health-effects">
+                <h2>
+                    <i class="fas fa-heartbeat"></i>
+                    Влияние на здоровье
+                </h2>
+                <p class="effects-text">{{ drink.health_effects }}</p>
+            </div>
+
+            <!-- Похожие напитки -->
+            {% if similar %}
+            <div class="similar-drinks">
+                <h2>
+                    <i class="fas fa-link"></i>
+                    Похожие напитки
+                </h2>
+                <div class="similar-grid">
+                    {% for s in similar %}
+                    <a href="/drink/{{ s.id }}?age={{ age }}" class="similar-card">
+                        <img src="{{ url_for('static', filename='images/' + s.image) }}" alt="{{ s.name }}">
+                        <div class="similar-info">
+                            <h4>{{ s.name }}</h4>
+                            <span class="similar-harm">Вред: {{ s.harm_level }}/10</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>EnergyCheck</h3>
+                <p>Информация носит ознакомительный характер. Проконсультируйтесь с врачом перед употреблением.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 EnergyCheck</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
